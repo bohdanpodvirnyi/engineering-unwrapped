@@ -1,0 +1,7 @@
+{
+  "name": "engineering-unwrapped-test",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "1.64.0"
+  }
+}

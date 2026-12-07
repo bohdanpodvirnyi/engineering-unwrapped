@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Engineering Unwrapped 2026</title>
+<meta name="description" content="Your year with Claude Code, Codex, Pi and T3 Code, wrapped. Runs in your browser. Nothing is uploaded.">
+<meta property="og:title" content="Engineering Unwrapped 2026">
+<meta property="og:description" content="Your year with coding agents, wrapped. Runs in your browser. Nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232E3BF2'/%3E%3Ctext x='16' y='23' font-family='Arial Black,Arial' font-weight='900' font-size='17' text-anchor='middle' fill='%23FFDC4A'%3EU%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="modulepreload" href="parse.js">
+<link rel="modulepreload" href="crunch.js">
+<style>
+/* One committed look, shared with the story: saturated color pairs on a near-black stage. */
+:root {
+  --stage: #120F0C; --stage-2: #1D1915; --stage-3: #2A241E; --line: #3A322A;
+  --bone: #FFF6E6; --muted: #B9AE9C; --faint: #8E8576; --ink: #17120D;
+  --cobalt: #2E3BF2; --butter: #FFDC4A; --tomato: #FF4E2B; --blush: #FFB6D0; --mint: #8FEBC6;
+  --lilac: #C3ADFF; --plum: #3C0B47; --orange: #FF8B1F; --sky: #9BD8FF; --forest: #0D4A35;
+  --f-display: "Bricolage Grotesque", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--stage); color: var(--bone); font-family: var(--f-display); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
+code, kbd, .mono { font-family: var(--f-mono); }
+kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; margin: 0 1px; border-radius: 5px; background: var(--stage-3); border: 1px solid var(--line); font-size: 0.85em; text-align: center; color: var(--bone); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ------------------------------------------------ bar */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; }
+.mark { font-weight: 800; font-size: 18px; letter-spacing: -0.03em; white-space: nowrap; text-decoration: none; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+  border-radius: 999px; padding: 12px 20px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; background: var(--stage-2); color: var(--bone);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.btn:hover:not([disabled]) { transform: translateY(-1px); }
+.btn.primary { background: var(--butter); color: var(--ink); }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn.small { padding: 7px 14px; font-size: 13px; font-family: var(--f-mono); font-weight: 600; }
+.btn.tiny { padding: 6px 12px; font-size: 12px; font-family: var(--f-mono); font-weight: 600; background: transparent; color: var(--muted); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* ------------------------------------------------ hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: center; padding-block: 40px 72px; }
+h1 { font-size: clamp(48px, 7.4vw, 104px); line-height: 0.9; letter-spacing: -0.055em; font-weight: 800; margin: 0; }
+h1 .hl { color: var(--butter); }
+.lede { font-size: clamp(18px, 1.7vw, 21px); line-height: 1.45; color: var(--muted); max-width: 34em; margin: 24px 0 30px; }
+.lede b { color: var(--bone); font-weight: 600; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* card fan: three small story cards with demo numbers */
+.fan { position: relative; height: min(560px, 120vw); container-type: inline-size; }
+.hero { overflow-x: clip; overflow-y: visible; }
+.mini {
+  position: absolute; top: 50%; left: 50%; width: min(250px, 46cqw); aspect-ratio: 9 / 16; border-radius: 20px; padding: 20px 18px;
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 70px -25px rgba(0, 0, 0, 0.75);
+  transition: transform 0.5s cubic-bezier(.2, .8, .2, 1);
+}
+.mini .k { font-size: 16px; font-weight: 600; line-height: 1.15; margin-top: auto; }
+.mini .v { font-size: 64px; font-weight: 800; letter-spacing: -0.06em; line-height: 0.9; margin: 6px 0; }
+.mini::after { content: ""; position: absolute; width: 220px; height: 220px; border-radius: 50%; border: 26px solid currentColor; opacity: 0.12; right: -90px; top: -90px; }
+.m1 { background: var(--tomato); color: var(--bone); transform: translate(-112%, -46%) rotate(-9deg); }
+.m2 { background: var(--cobalt); color: var(--butter); transform: translate(-50%, -54%) rotate(1deg); z-index: 2; }
+.m3 { background: var(--mint); color: var(--ink); transform: translate(12%, -44%) rotate(9deg); }
+.fan:hover .m1 { transform: translate(-122%, -48%) rotate(-12deg); }
+.fan:hover .m3 { transform: translate(22%, -42%) rotate(12deg); }
+.mini .bars { display: flex; align-items: flex-end; gap: 3px; height: 56px; margin-top: 12px; }
+.mini .bars i { flex: 1; background: currentColor; border-radius: 2px; opacity: 0.85; }
+
+/* ------------------------------------------------ make yours */
+section.panel { background: var(--stage-2); border-radius: 28px; padding: clamp(22px, 4vw, 44px); margin-bottom: 28px; scroll-margin-top: 20px; }
+.panel-title { margin-bottom: 26px; }
+h2 { font-size: clamp(32px, 4.2vw, 52px); letter-spacing: -0.045em; line-height: 0.95; margin: 0; font-weight: 800; }
+h3 { font-size: 20px; letter-spacing: -0.02em; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+h3 .n { width: 28px; height: 28px; border-radius: 50%; background: var(--butter); color: var(--ink); display: grid; place-items: center; font-size: 14px; font-weight: 800; flex: none; }
+.steps { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 36px; }
+
+.drop {
+  border: 2px dashed var(--line); border-radius: 20px; padding: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.drop.over { border-color: var(--butter); background: #1f1b12; }
+.drop.busy { border-style: solid; border-color: var(--lilac); }
+.drop-text { margin: 8px 0 10px; text-align: center; color: var(--muted); font-size: 14px; }
+.hint { font-size: 13px; line-height: 1.6; color: var(--faint); margin: 0; }
+
+.tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tools li {
+  display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+  padding: 10px 10px 10px 14px; border-radius: 14px; background: var(--stage);
+}
+.tools .dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); }
+.tools li.ok .dot { background: var(--mint); box-shadow: none; }
+.tools .nm { display: flex; flex-direction: column; min-width: 0; }
+.tools .nm b { font-size: 15px; letter-spacing: -0.01em; }
+.tools .nm code { font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools .st { font-family: var(--f-mono); font-size: 12px; color: var(--faint); text-align: right; }
+.tools li.ok .st { color: var(--mint); }
+.list-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+
+input[type="text"] {
+  width: 100%; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--stage);
+  font-size: 20px; font-weight: 600; letter-spacing: -0.01em;
+}
+input[type="text"]:focus { outline: none; border-color: var(--butter); }
+.go { margin-top: 26px; }
+.go .btn { width: 100%; padding: 18px 22px; font-size: 19px; }
+.go p { font-size: 13px; color: var(--faint); margin: 12px 0 0; line-height: 1.5; }
+.note-box { margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: var(--stage); font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.note-box b { color: var(--bone); }
+#mobile-note { background: var(--plum); color: var(--blush); }
+
+/* run */
+.run { text-align: center; }
+.run .big { font-size: clamp(64px, 12vw, 150px); font-weight: 800; letter-spacing: -0.06em; line-height: 0.9; color: var(--butter); font-variant-numeric: tabular-nums; margin: 18px 0 4px; }
+.run .unit { font-size: 18px; color: var(--muted); margin: 0 0 30px; }
+.meter { height: 10px; border-radius: 99px; background: var(--stage); overflow: hidden; max-width: 640px; margin: 0 auto; }
+.meter span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cobalt), var(--lilac), var(--butter)); border-radius: 99px; transition: width 0.25s ease; }
+.run .line { font-family: var(--f-mono); font-size: 13px; color: var(--muted); margin: 14px 0 6px; font-variant-numeric: tabular-nums; }
+.run .step { font-size: 14px; color: var(--faint); margin: 0 0 24px; }
+.run .err { background: var(--tomato); color: var(--ink); border-radius: 14px; padding: 14px 18px; max-width: 640px; margin: 0 auto 20px; font-weight: 600; }
+
+footer { padding-block: 26px 48px; font-size: 14px; line-height: 1.6; color: var(--faint); max-width: 760px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 10; max-width: min(620px, calc(100vw - 32px));
+  background: var(--bone); color: var(--ink); padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 600; line-height: 1.4;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding-block: 20px 40px; gap: 8px; }
+  .fan { height: 420px; }
+  .steps { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 560px) {
+  .tools li { grid-template-columns: 12px minmax(0, 1fr) auto; }
+  .tools .st { display: none; }
+  .fan { height: 360px; }
+  .mini { width: 46cqw; padding: 14px 12px; border-radius: 14px; }
+  .mini .v { font-size: 40px; }
+  .mini .k { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="wrap bar">
+  <a class="mark" href="./">Unwrapped&nbsp;’26</a>
+  <a class="btn small ghost" href="https://github.com/bohdanpodvirnyi/engineering-unwrapped">Source</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Every prompt. Every token. <span class="hl">Unwrapped.</span></h1>
+      <p class="lede">A story of your year with <b>Claude Code, Codex, Pi and T3 Code</b>, made from the transcripts already on your computer. It runs in this tab: <b>no install, no account, no upload.</b></p>
+      <div class="cta">
+        <a class="btn primary" href="#make">Make yours</a>
+        <a class="btn ghost" href="wrapped.html?demo">See a demo</a>
+      </div>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <div class="mini m1"><div class="k">Prime time was</div><div class="v">3 PM</div><div class="bars"><i style="height:12%"></i><i style="height:8%"></i><i style="height:5%"></i><i style="height:18%"></i><i style="height:40%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:100%"></i><i style="height:76%"></i><i style="height:58%"></i><i style="height:70%"></i><i style="height:44%"></i></div></div>
+      <div class="mini m2"><div class="k">You and your agents pushed</div><div class="v">9.4B</div><div class="k" style="margin-top:0">tokens through 11 models.</div></div>
+      <div class="mini m3"><div class="k">Your longest streak</div><div class="v">47</div><div class="k" style="margin-top:0">days in a row.</div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="make">
+    <h2 class="panel-title">Make yours</h2>
+    <div class="steps">
+      <div>
+        <h3><span class="n">1</span>Add your agent folders</h3>
+        <div class="drop" id="drop">
+          <p class="drop-text" id="drop-text">Drop folders here, or add them one by one.</p>
+          <ul class="tools" id="tools"></ul>
+        </div>
+        <div class="list-foot">
+          <p class="hint" id="hint"></p>
+          <button class="btn tiny" id="clear" hidden>Start over</button>
+        </div>
+      </div>
+      <div>
+        <h3 id="name-title"><span class="n">2</span>Put your name on it</h3>
+        <input type="text" id="name" placeholder="First name" aria-labelledby="name-title" autocomplete="given-name" maxlength="40">
+        <div class="go">
+          <button class="btn primary" id="go" disabled>Unwrap my 2026</button>
+          <p id="go-note">Add at least one folder first.</p>
+        </div>
+        <div class="note-box" id="mobile-note" hidden>
+          <b>Open this page on your computer.</b> Your agent transcripts live on the computer where you code, and phones can’t open those folders.
+        </div>
+      </div>
+    </div>
+    <input type="file" id="folder-input" webkitdirectory multiple hidden>
+  </section>
+
+  <section class="panel run" id="run" hidden aria-live="polite">
+    <h2 id="run-title">Reading your year</h2>
+    <p class="big" id="run-tokens">0</p>
+    <p class="unit">tokens found in <span id="run-sessions">0</span> sessions</p>
+    <div class="meter"><span id="run-bar"></span></div>
+    <p class="line" id="run-line"></p>
+    <p class="step" id="run-step"></p>
+    <p class="err" id="run-error" hidden></p>
+    <button class="btn ghost" id="cancel">Cancel</button>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  The page loads only fonts and the public LiteLLM price table. Cards can show project names and short prompts, so look before you share. Works in desktop Chrome, Edge, Safari and Firefox.
+</footer>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
